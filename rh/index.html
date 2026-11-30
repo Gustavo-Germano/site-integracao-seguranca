@@ -923,26 +923,19 @@ async function cadastrarColaborador(event) {
     btn.textContent = 'CADASTRANDO...';
 
     try {
-       const token = tokenAdmin || localStorage.getItem('integracao_admin_token');
-
-if (!token) {
-    throw new Error('Acesso administrativo expirado. Abra novamente o link privado do painel.');
-    }
-
     const resposta = await fetch(`${API}/api/usuarios`, {
-    method: 'POST',
-    headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`
-    },
-    body: JSON.stringify({
-        nome,
-        data_admissao,
-        funcao,
-        setor,
-        whatsapp
-    })
-});
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            nome,
+            data_admissao,
+            funcao,
+            setor,
+            whatsapp
+        })
+    });
 
         const dados = await resposta.json();
 
@@ -1026,25 +1019,10 @@ async function carregarColaboradores() {
 
     if (!lista) return;
 
-    const token = localStorage.getItem('integracao_admin_token');
-
-    if (!token) {
-        lista.innerHTML = '<p>Faça login como administrador.</p>';
-        return;
-    }
-
     lista.innerHTML = '<p>Carregando colaboradores...</p>';
 
     try {
-        const tokenAdmin = localStorage.getItem('integracao_admin_token');
-
-        const resposta = await fetch(`${API}/api/rh/usuarios`, {
-            method: 'GET',
-            headers: {
-                'Authorization': `Bearer ${token}`
-            }
-        });
-            
+        const resposta = await fetch(`${API}/api/rh/usuarios`);
 
         const dados = await resposta.json();
 
@@ -1055,7 +1033,7 @@ async function carregarColaboradores() {
         const colaboradores = dados.usuarios || [];
 
         if (colaboradores.length === 0) {
-            lista.innerHTML = '<p>Nenhum colaborador cadastrado.</p>';
+            lista.innerHTML = '<p>Nenhum colaborador encontrado.</p>';
             return;
         }
 
@@ -1073,26 +1051,24 @@ async function carregarColaboradores() {
                     <p><strong>WhatsApp:</strong> ${usuario.whatsapp || 'Não informado'}</p>
                     <p><strong>Status:</strong> ${status}</p>
 
-        <button
-            type="button"
-            onclick="alterarStatusUsuario(${usuario.id}, ${!usuario.ativo})"
-        >
-            ${botaoTexto}
-        </button>
+                    <button
+                        type="button"
+                        onclick="alterarStatusUsuario(${usuario.id}, ${!usuario.ativo})"
+                    >
+                        ${botaoTexto}
+                    </button>
 
-        ${!usuario.ativo ? `
-            <button
-                type="button"
-                class="btn-excluir"
-                onclick="excluirColaborador(${usuario.id})"
-            >
-                EXCLUIR COLABORADOR
-            </button>
-        ` : ''}
-
-        </div>
-        `;
-
+                    ${!usuario.ativo ? `
+                        <button
+                            type="button"
+                            class="btn-excluir"
+                            onclick="excluirColaborador(${usuario.id})"
+                        >
+                            EXCLUIR COLABORADOR
+                        </button>
+                    ` : ''}
+                </div>
+            `;
         }).join('');
 
     } catch (erro) {
@@ -1377,65 +1353,7 @@ async function excluirColaborador(id) {
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
-    const lista = document.getElementById('lista-colaboradores');
-
-    try {
-        lista.innerHTML = '<p>Carregando colaboradores...</p>';
-
-        const parametros = new URLSearchParams(
-            window.location.hash.slice(1)
-        );
-
-        const chave = parametros.get('chave');
-
-        if (chave) {
-            const resposta = await fetch(
-                `${API}/api/rh/validar-admin-painel?chave=${encodeURIComponent(chave)}`
-            );
-
-            const dados = await resposta.json();
-
-            if (!resposta.ok) {
-                throw new Error(dados.erro || 'Link privado inválido.');
-            }
-
-            tokenAdmin = dados.token;
-
-            localStorage.setItem(
-                'integracao_admin_token',
-                dados.token
-            );
-
-            // Remove a chave da barra de endereço
-            history.replaceState(
-                null,
-                '',
-                window.location.pathname + window.location.search
-            );
-
-        } else {
-            tokenAdmin = localStorage.getItem(
-                'integracao_admin_token'
-            );
-        }
-
-        if (!tokenAdmin) {
-            throw new Error(
-                'Acesso expirado. Abra novamente o link privado do painel.'
-            );
-        }
-
-        await carregarColaboradores();
-
-    } catch (erro) {
-        console.error('Erro ao abrir painel:', erro);
-
-        lista.innerHTML = `
-            <p style="color:red;text-align:center;">
-                ${erro.message}
-            </p>
-        `;
-    }
+    await carregarColaboradores();
 });
 
     </script>

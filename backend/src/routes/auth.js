@@ -370,7 +370,10 @@ router.get("/acesso", async (req, res) => {
             FROM public.usuarios
             WHERE token_acesso = $1
               AND acesso_por_link = TRUE
-              AND token_expira_em IS NULL
+              AND (
+            token_expira_em IS NULL
+            OR token_expira_em > CURRENT_TIMESTAMP
+        )
             LIMIT 1
             `,
             [token]

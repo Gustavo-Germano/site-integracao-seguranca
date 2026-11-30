@@ -34,8 +34,6 @@ const FRONTEND_URL =
 
 router.post(
     "/",
-    autenticar,
-    permitirRoles("admin"),
     async (req, res) => {
         const client = await pool.connect();
         let transacaoIniciada = false;

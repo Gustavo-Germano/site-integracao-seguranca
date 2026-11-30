@@ -923,19 +923,26 @@ async function cadastrarColaborador(event) {
     btn.textContent = 'CADASTRANDO...';
 
     try {
-        const resposta = await fetch(`${API}/api/usuarios`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                nome,
-                data_admissao,
-                funcao,
-                setor,
-                whatsapp
-            })
-        });
+       const token = tokenAdmin || localStorage.getItem('integracao_admin_token');
+
+if (!token) {
+    throw new Error('Acesso administrativo expirado. Abra novamente o link privado do painel.');
+    }
+
+    const resposta = await fetch(`${API}/api/usuarios`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({
+            nome,
+            data_admissao,
+            funcao,
+            setor,
+            whatsapp
+        })
+    });
 
         const dados = await resposta.json();
 
@@ -1031,13 +1038,13 @@ async function carregarColaboradores() {
     try {
         const tokenAdmin = localStorage.getItem('integracao_admin_token');
 
-        const resposta = await fetch(`${API}/api/usuarios`, {
-            method: 'POST',
+        const resposta = await fetch(`${API}/api/rh/usuarios`, {
+            method: 'GET',
             headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${tokenAdmin}`
-        }
-            });
+                'Authorization': `Bearer ${token}`
+            }
+        });
+            
 
         const dados = await resposta.json();
 

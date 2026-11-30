@@ -930,19 +930,19 @@ if (!token) {
     }
 
     const resposta = await fetch(`${API}/api/usuarios`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify({
-            nome,
-            data_admissao,
-            funcao,
-            setor,
-            whatsapp
-        })
-    });
+    method: 'POST',
+    headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+    },
+    body: JSON.stringify({
+        nome,
+        data_admissao,
+        funcao,
+        setor,
+        whatsapp
+    })
+});
 
         const dados = await resposta.json();
 

@@ -11,6 +11,19 @@ import {
 
 const router = express.Router();
 
+function autorizarPainelAdmin(req, res, next) {
+    const chave = req.headers["x-admin-panel-key"];
+    const chaveCorreta = process.env.ADMIN_PANEL_SECRET;
+
+    if (!chaveCorreta || chave !== chaveCorreta) {
+        return res.status(401).json({
+            erro: "Acesso não autorizado."
+        });
+    }
+
+    next();
+}
+
 // Acesso privado ao painel administrativo
 router.get("/validar-admin-painel", (req, res) => {
     const chaveRecebida = req.query.chave;
@@ -49,10 +62,10 @@ router.get("/validar-admin-painel", (req, res) => {
 
 
  // LISTAR COLABORADORES - SOMENTE DADOS ADMINISTRATIVOS
+
 router.get(
     "/usuarios",
-    autenticar,
-    permitirRoles("admin"),
+    autorizarPainelAdmin,
     async (req, res) => {
         try {
             const resultado = await pool.query(`
@@ -150,8 +163,7 @@ router.patch(
 
 router.post(
     "/usuarios/:id/resetar-treinamento",
-    autenticar,
-    permitirRoles("admin"),
+    autorizarPainelAdmin,
     async (req, res) => {
 
         const usuarioId =
@@ -386,7 +398,10 @@ router.post("/acesso/validar", async (req, res) => {
 
 
 // 2. Consulta somente o colaborador vinculado ao link
-router.get("/acesso/me", autenticarAcessoRh, async (req, res) => {
+router.get(
+    "/acesso/me", 
+    autenticarAcessoRh, 
+    async (req, res) => {
     try {
         const resultado = await pool.query(
             `
@@ -462,7 +477,10 @@ router.get("/acesso/me", autenticarAcessoRh, async (req, res) => {
 
 // 3. Ativa ou desativa somente o colaborador vinculado ao link
 
-router.patch("/acesso/status", autenticarAcessoRh, async (req, res) => {
+router.patch(
+    "/usuarios/:id/status",
+    autorizarPainelAdmin,
+    async (req, res) => {
     try {
         const { ativo } = req.body;
 

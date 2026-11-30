@@ -8,18 +8,6 @@ import {
 } from "../middleware/auth.js";
 
 const router = express.Router();
-function autorizarPainelAdmin(req, res, next) {
-    const chave = req.headers["x-admin-panel-key"];
-    const chaveCorreta = process.env.ADMIN_PANEL_SECRET;
-
-    if (!chaveCorreta || chave !== chaveCorreta) {
-        return res.status(401).json({
-            erro: "Acesso não autorizado."
-        });
-    }
-
-    next();
-}
 
 const FRONTEND_URL =
     process.env.FRONTEND_URL ||
@@ -44,7 +32,11 @@ const FRONTEND_URL =
 */
 
 
-router.post("/", async (req, res) => {
+router.post(
+    "/",
+    autenticar,
+    permitirRoles("admin"),
+    async (req, res) => {
         const client = await pool.connect();
         let transacaoIniciada = false;
 

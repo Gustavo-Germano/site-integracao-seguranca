@@ -423,7 +423,8 @@ router.post("/acesso/entrar", async (req, res) => {
             UPDATE public.usuarios
             SET
                 primeiro_acesso_em = CURRENT_TIMESTAMP,
-                ultimo_login = CURRENT_TIMESTAMP
+                ultimo_login = CURRENT_TIMESTAMP,
+                token_expira_em = CURRENT_TIMESTAMP
             WHERE token_acesso = $1
               AND acesso_por_link = TRUE
               AND token_expira_em > CURRENT_TIMESTAMP

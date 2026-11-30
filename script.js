@@ -1703,8 +1703,7 @@ app.innerHTML = `
 `;
     
     try {
-        const resposta = await fetch(
-            `${API_URL}/api/auth/acesso`,
+        const resposta = await fetch( `${API_URL}/api/auth/acesso`,
             {
                 method: "GET",
                 headers: {

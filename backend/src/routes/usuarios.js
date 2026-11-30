@@ -44,10 +44,7 @@ const FRONTEND_URL =
 */
 
 
-router.post(
-    "/",
-    autorizarPainelAdmin,
-    async (req, res) => {
+router.post("/", async (req, res) => {
         const client = await pool.connect();
         let transacaoIniciada = false;
 

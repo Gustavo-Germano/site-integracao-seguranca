@@ -398,10 +398,7 @@ router.post("/acesso/validar", async (req, res) => {
 
 
 // 2. Consulta somente o colaborador vinculado ao link
-router.get(
-    "/acesso/me", 
-    autenticarAcessoRh, 
-    async (req, res) => {
+router.get("/usuarios", async (req, res) => {
     try {
         const resultado = await pool.query(
             `

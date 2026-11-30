@@ -1029,12 +1029,15 @@ async function carregarColaboradores() {
     lista.innerHTML = '<p>Carregando colaboradores...</p>';
 
     try {
-        const resposta = await fetch(`${API}/api/rh/usuarios`, {
-            method: 'GET',
+        const tokenAdmin = localStorage.getItem('integracao_admin_token');
+
+        const resposta = await fetch(`${API}/api/usuarios`, {
+            method: 'POST',
             headers: {
-                'Authorization': `Bearer ${token}`
-            }
-        });
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${tokenAdmin}`
+        }
+            });
 
         const dados = await resposta.json();
 

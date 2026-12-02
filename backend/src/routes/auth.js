@@ -455,6 +455,12 @@ router.post("/acesso/entrar", async (req, res) => {
 
 
         // Envia o aviso somente no primeiro acesso
+        console.log("DIAGNÓSTICO: rota /acesso/entrar executada", {
+            usuarioId: usuario.id,
+            nome: usuario.nome,
+            primeiroAcesso: usuario.primeiro_acesso
+        });
+
         if (usuario.primeiro_acesso) {
             const dataAcesso = new Date(
                 usuario.primeiro_acesso_em
@@ -469,7 +475,7 @@ router.post("/acesso/entrar", async (req, res) => {
                 );
             } catch (erroWhatsApp) {
                 console.error(
-                    "Falha ao avisar Marcos pelo WhatsApp:",
+                    "Falha ao enviar E-mail:",
                     erroWhatsApp
                 );
             }

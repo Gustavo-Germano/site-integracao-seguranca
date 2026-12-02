@@ -410,6 +410,7 @@ router.get("/acesso", async (req, res) => {
 
 router.post("/acesso/entrar", async (req, res) => {
     try {
+        console.log("DIAGNÓSTICO: rota /acesso/entrar foi chamada");
         const tokenAcesso = String(req.body.token || "").trim();
 
         if (!tokenAcesso) {
@@ -444,6 +445,11 @@ router.post("/acesso/entrar", async (req, res) => {
             `,
             [tokenAcesso]
         );
+
+        console.log("DIAGNÓSTICO: resultado do acesso:", {
+            quantidade: resultado.rows.length,
+            usuario: resultado.rows[0]?.nome
+        });
 
         if (resultado.rows.length === 0) {
             return res.status(403).json({
